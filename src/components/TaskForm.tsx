@@ -4,7 +4,7 @@ import { COLORS } from "../constants/theme";
 import { createTask } from "../services/tasksFirestore";
 
 import {
-  Alert,
+
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { AppAlert as Alert } from "../utils/appAlert";
 
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";

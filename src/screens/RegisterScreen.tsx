@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -12,6 +11,8 @@ import {
   TextInput,
   TouchableOpacity,
 } from "react-native";
+
+import { AppAlert as Alert } from "../utils/appAlert";
 
 import { createUserWithEmailAndPassword } from "firebase/auth";
 

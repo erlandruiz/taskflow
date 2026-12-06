@@ -1,6 +1,7 @@
 
-import { Alert, Text, View } from "react-native";
+import {  Text, View } from "react-native";
 import { useState } from "react";
+import { AppAlert as Alert } from "../utils/appAlert";
 
 import {
   useNavigation,

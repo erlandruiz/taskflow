@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -10,6 +9,8 @@ import {
   TextInput,
   TouchableOpacity,
 } from "react-native";
+
+import { AppAlert as Alert } from "../utils/appAlert";
 
 import { signInWithEmailAndPassword } from "firebase/auth";
 

@@ -11,7 +11,9 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "../firebase/config";
-import { setUser } from "../store/authSlice";
+import { setUser , setAvatar } from "../store/authSlice";
+
+import { subscribeAvatar } from "../services/profileFirestore";
 import { setTasks } from "../store/tasksSlice";
 
 import type { AppDispatch, RootState } from "../store/store";
@@ -104,4 +106,38 @@ export function useAuthSession() {
     // Stop listening when the user changes.
     return unsubscribe;
   }, [userId, dispatch]);
+
+
+  // 3. Sincronizar el avatar desde Cloud Firestore.
+  // Synchronize the avatar from Cloud Firestore.
+  useEffect(() => {
+    if (!userId || auth.currentUser?.uid !== userId) {
+      return;
+    }
+
+    const unsubscribe = subscribeAvatar(
+      userId,
+      (uri) => {
+        if (auth.currentUser?.uid === userId) {
+          dispatch(
+            setAvatar({
+              uid: userId,
+              uri,
+            })
+          );
+        }
+      },
+      (error) => {
+        console.error(
+          "Error al sincronizar el avatar:",
+          error
+        );
+      }
+    );
+
+    // Detener la escucha al cambiar de usuario.
+    // Stop listening when the user changes.
+    return unsubscribe;
+  }, [userId, dispatch]);
+
 }

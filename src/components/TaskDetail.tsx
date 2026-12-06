@@ -1,12 +1,12 @@
 
 import {
-  Alert,
   Text,
   View,
   StyleSheet,
   TouchableOpacity,
     ScrollView,
 } from "react-native";
+import { AppAlert as Alert } from "../utils/appAlert";
 
 import { COLORS } from "../constants/theme";
 import type { Task } from "../constants/types";

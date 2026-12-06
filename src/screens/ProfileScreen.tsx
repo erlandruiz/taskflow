@@ -7,10 +7,11 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  Platform,
 } from "react-native";
 
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 
@@ -18,95 +19,146 @@ import { signOut } from "firebase/auth";
 import { auth } from "../firebase/config";
 
 import { COLORS } from "../constants/theme";
-import { setAvatar } from "../store/authSlice";
 
-import type {
-  AppDispatch,
-  RootState,
-} from "../store/store";
+import {
+  saveAvatar,
+  removeAvatar,
+} from "../services/profileFirestore";
+
+import type { RootState } from "../store/store";
 
 export function ProfileScreen() {
-  const dispatch = useDispatch<AppDispatch>();
 
-  // Obtener el usuario autenticado desde Redux.
-  // Get the authenticated user from Redux.
+  // Obtener usuario autenticado.
+  // Get authenticated user.
   const user = useSelector(
     (state: RootState) => state.auth.user
   );
 
-  // Obtener el avatar desde el estado global.
-  // Get the avatar from the global state.
+  // Obtener avatar desde Redux.
+  // Get avatar from Redux.
   const avatarUri = useSelector(
     (state: RootState) => state.auth.avatarUri
   );
 
   const [isPicking, setIsPicking] = useState(false);
 
-  // Seleccionar una imagen desde la galería.
-  // Select an image from the photo library.
-  const handlePickImage = async () => {
-    if (!user || isPicking) {
-      return;
+  // Mostrar mensajes segun la plataforma.
+  // Display messages based on the platform.
+  const showError = (message: string) => {
+    if (Platform.OS === "web") {
+      window.alert(message);
+    } else {
+      Alert.alert("Error", message);
     }
+  };
+
+  // Seleccionar y guardar avatar en Firebase.
+  // Select and save avatar in Firebase.
+  const handlePickImage = async () => {
+    const uid = auth.currentUser?.uid;
+
+    if (!uid || isPicking) return;
 
     try {
-      setIsPicking(true);
+      if (Platform.OS !== "web") {
+        setIsPicking(true);
+      }
 
       const result =
         await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["images"],
-          allowsEditing: true,
+          allowsEditing: Platform.OS !== "web",
           aspect: [1, 1],
           quality: 0.7,
         });
 
-      // Controlar la cancelación de la selección.
-      // Handle image selection cancellation.
-      if (result.canceled) {
-        return;
-      }
+      // Conservar foto si el usuario cancela.
+      // Keep photo if the user cancels.
+      if (result.canceled) return;
 
-      const selectedImage = result.assets[0];
+      setIsPicking(true);
 
-      if (selectedImage?.uri) {
-        dispatch(
-          setAvatar({
-            uid: user.uid,
-            uri: selectedImage.uri,
-          })
-        );
-      }
+      const image = result.assets[0];
+
+      await saveAvatar(
+        uid,
+        image.uri,
+        image.width,
+        image.height
+      );
+
     } catch (error) {
-      console.error(
-        "Error al seleccionar la imagen:",
-        error
+      console.error("Error al guardar avatar:", error);
+
+      showError(
+        "No se pudo guardar la fotografía."
       );
 
-      Alert.alert(
-        "Error",
-        "No se pudo seleccionar la imagen."
-      );
     } finally {
       setIsPicking(false);
     }
   };
 
-  // Eliminar el avatar del estado global.
-  // Remove the avatar from the global state.
-  const handleRemoveAvatar = () => {
-    if (user) {
-      dispatch(
-        setAvatar({
-          uid: user.uid,
-          uri: null,
-        })
+  // Eliminar avatar de Firebase.
+  // Remove avatar from Firebase.
+  const handleRemoveAvatar = async () => {
+    const uid = auth.currentUser?.uid;
+
+    if (!uid || isPicking) return;
+
+    setIsPicking(true);
+
+    try {
+      await removeAvatar(uid);
+
+    } catch (error) {
+      console.error("Error al eliminar avatar:", error);
+
+      showError(
+        "No se pudo eliminar la fotografía."
+      );
+
+    } finally {
+      setIsPicking(false);
+    }
+  };
+
+  // Ejecutar cierre de sesion.
+  // Execute sign out.
+  const performLogout = async () => {
+    try {
+      await signOut(auth);
+
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+
+      showError(
+        "No se pudo cerrar la sesión. Inténtalo nuevamente."
       );
     }
   };
 
-  // Cerrar la sesión del usuario en Firebase.
-  // Sign out the user from Firebase.
+  // Confirmar cierre de sesion segun plataforma.
+  // Confirm sign out based on platform.
   const handleLogout = () => {
+
+    // Confirmacion para navegadores web.
+    // Web browser confirmation.
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(
+        "¿Estás seguro de que deseas cerrar sesión?"
+      );
+
+      if (confirmed) {
+        void performLogout();
+      }
+
+      return;
+    }
+
+    // Confirmacion para Android e iOS.
+    // Android and iOS confirmation.
     Alert.alert(
       "Cerrar sesión",
       "¿Estás seguro de que deseas cerrar sesión?",
@@ -118,25 +170,13 @@ export function ProfileScreen() {
         {
           text: "Cerrar sesión",
           style: "destructive",
-          onPress: async () => {
-            try {
-              await signOut(auth);
-            } catch (error) {
-              console.error(
-                "Error al cerrar sesión:",
-                error
-              );
-
-              Alert.alert(
-                "Error",
-                "No se pudo cerrar la sesión. Inténtalo nuevamente."
-              );
-            }
-          },
+          onPress: performLogout,
         },
       ]
     );
   };
+
+
 
   return (
     <ScrollView
