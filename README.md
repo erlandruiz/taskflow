@@ -267,5 +267,5 @@ el curso de React Native, incluyendo componentes
 reutilizables, formularios, navegación, estado global,
 autenticación, persistencia en la nube y publicación
 mediante Expo.
-
+- [Aplicación Web - Vercel](https://taskflow-mu-pink-96.vercel.app)
 Desarrollado por Erland Ruiz Rivera.

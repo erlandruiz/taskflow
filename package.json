@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo/metro-runtime": "~58.0.18",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.21.0",
@@ -15,9 +16,12 @@
     "expo-updates": "~58.0.23",
     "firebase": "^13.2.0",
     "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
-    "react-redux": "^9.3.1"
+    "react-native-web": "^0.21.4",
+    "react-redux": "^9.3.1",
+    "undefined": "@expo/metro-runtime+"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

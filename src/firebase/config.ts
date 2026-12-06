@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 
 import { initializeApp, getApp, getApps } from "firebase/app";
 
@@ -34,9 +36,19 @@ export const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-// Configurar autenticación persistente.
-// Configure persistent authentication.
+
+// Configurar autenticación según la plataforma.
+// Configure authentication based on the platform.
 export const auth = (() => {
+
+  // Persistencia para navegadores web.
+  // Web browser persistence.
+  if (Platform.OS === "web") {
+    return getAuth(app);
+  }
+
+  // Persistencia para Android e iOS.
+  // Android and iOS persistence.
   try {
     return initializeAuth(app, {
       persistence: getReactNativePersistence(AsyncStorage),
@@ -48,7 +60,6 @@ export const auth = (() => {
     throw error;
   }
 })();
-
 // Inicializar Cloud Firestore.
 // Initialize Cloud Firestore.
 export const db = getFirestore(app);
